@@ -50,20 +50,39 @@ vim.lsp.config("bashls", {
     capabilities = capabilities,
 })
 
--- Python
-vim.lsp.config("pyright", {
-    cmd = { "pyright-langserver", "--stdio" },
+-- Python: basedpyright (pyright fork that adds "import X" quick fixes on undefined names)
+vim.lsp.config("basedpyright", {
+    cmd = { "basedpyright-langserver", "--stdio" },
+    cmd_env = { LC_ALL = "en_US.UTF-8" }, -- English messages, like ruff (otherwise follows system locale)
     filetypes = { "python" },
     root_markers = { "pyproject.toml", "setup.py", "setup.cfg", "requirements.txt", ".git" },
     capabilities = capabilities,
+    -- Use the project's .venv even when it isn't activated (uv workflow)
+    before_init = function(_, config)
+        local python = config.root_dir and (config.root_dir .. "/.venv/bin/python")
+        if python and vim.uv.fs_stat(python) then
+            config.settings.python.pythonPath = python
+        end
+    end,
     settings = {
-        python = {
+        basedpyright = {
+            -- ruff handles import sorting
+            disableOrganizeImports = true,
             analysis = {
-                autoSearchPaths = true,
-                useLibraryCodeForTypes = true,
+                -- same checks as plain pyright; basedpyright's default ("recommended") is much stricter
+                typeCheckingMode = "standard",
             },
         },
+        python = {},
     },
+})
+
+-- Ruff (Python linting; formatting runs through conform)
+vim.lsp.config("ruff", {
+    cmd = { "ruff", "server" },
+    filetypes = { "python" },
+    root_markers = { "pyproject.toml", "ruff.toml", ".ruff.toml", ".git" },
+    capabilities = capabilities,
 })
 
 -- Prisma
@@ -94,11 +113,17 @@ vim.lsp.config("prismals", {
 })
 
 -- Enable LSP servers (jdtls is handled separately in ftplugin/java.lua)
-vim.lsp.enable({ "clangd", "ts_ls", "lua_ls", "bashls", "pyright", "prismals" })
+vim.lsp.enable({ "clangd", "ts_ls", "lua_ls", "bashls", "basedpyright", "ruff", "prismals" })
 
 -- LSP Keymaps
 vim.api.nvim_create_autocmd("LspAttach", {
     callback = function(args)
+        local client = vim.lsp.get_client_by_id(args.data.client_id)
+        if client and client.name == "ruff" then
+            -- Leave hover to pyright
+            client.server_capabilities.hoverProvider = false
+        end
+
         local opts = { buffer = args.buf }
         vim.keymap.set("n", "gd", vim.lsp.buf.definition, vim.tbl_extend("force", opts, { desc = "Go to definition" }))
         vim.keymap.set("n", "gD", vim.lsp.buf.declaration, vim.tbl_extend("force", opts, { desc = "Go to declaration" }))

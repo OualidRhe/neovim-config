@@ -1,6 +1,6 @@
 # Neovim Configuration
 
-Neovim 0.11+ config with LSP support, migrated from vim.
+Neovim 0.12.5+ config with LSP support, migrated from vim (refactoring.nvim needs 0.12.5).
 
 ## Structure
 
@@ -20,6 +20,7 @@ Neovim 0.11+ config with LSP support, migrated from vim.
         ├── completions.lua   # nvim-cmp setup
         ├── treesitter.lua    # Syntax highlighting
         ├── debugging.lua     # nvim-dap
+        ├── refactoring.lua   # refactoring.nvim (extract/inline)
         └── nvim-jdtls.lua    # Java plugin spec
 ```
 
@@ -30,7 +31,12 @@ Configured via `vim.lsp.config()` (Neovim 0.11 native API):
 - **ts_ls** - TypeScript/JavaScript
 - **lua_ls** - Lua
 - **bashls** - Bash
+- **basedpyright** - Python types/completion (pyright fork, `standard` mode); `<leader>ca` on an undefined name offers the import; uses `<root>/.venv/bin/python` when present, no activation needed
+- **ruff** - Python linting (hover disabled; formatting + import sorting run through conform on save)
+- **prismals** - Prisma
 - **jdtls** - Java (via nvim-jdtls in ftplugin)
+
+Treesitter parsers are listed in `plugins/treesitter.lua` and auto-installed; this needs `tree-sitter-cli`, which Mason installs.
 
 ## Keymaps
 
@@ -45,6 +51,13 @@ Leader: `<Space>`
 - `<leader>ca` - Code action
 - `<leader>cf` - Format code
 
+### Refactoring (refactoring.nvim; Python, TS, Lua, Go, ...)
+Operators: use on a visual selection, or in normal mode followed by a motion (`<leader>reip`).
+- `<leader>re` - Extract function (`<leader>ree` = current line)
+- `<leader>rv` - Extract variable (`<leader>rvv` = current line)
+- `<leader>ri` - Inline variable
+- `<leader>rI` - Inline function
+
 ### Diagnostics
 - `[d` / `]d` - Previous/next diagnostic
 - `<leader>e` - Show diagnostic float
@@ -58,6 +71,7 @@ Leader: `<Space>`
 - `<leader>jT` - Test class
 
 ### Debugging
+Java via java-debug-adapter, Python via nvim-dap-python + Mason's debugpy (runs the program with `VIRTUAL_ENV`, else a `.venv` in the cwd or the LSP project root).
 - `<leader>dt` - Toggle breakpoint
 - `<leader>dc` - Continue/start
 - `<leader>di` - Step into
@@ -94,6 +108,7 @@ Leader: `<Space>`
 - `<leader>/` - Clear search highlight
 - `<leader>b` / `<leader>f` - Previous/next buffer
 - `Ctrl+h/j/k/l` - Window navigation
+- Visual `Tab` / `Shift+Tab` (also `>` / `<`) - Indent/unindent selection, selection kept
 
 ## Diagnostics
 

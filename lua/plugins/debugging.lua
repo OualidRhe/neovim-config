@@ -5,10 +5,14 @@ return {
     dependencies = {
         "rcarriga/nvim-dap-ui",
         "nvim-neotest/nvim-nio",
+        "mfussenegger/nvim-dap-python",
     },
     config = function()
         local dap, dapui = require("dap"), require("dapui")
         dapui.setup()
+
+        -- Python: debugpy from mason; dap-python runs the program with the project's venv
+        require("dap-python").setup(vim.fn.stdpath("data") .. "/mason/packages/debugpy/venv/bin/python")
 
         -- Auto open/close dap-ui
         dap.listeners.before.attach.dapui_config = function()

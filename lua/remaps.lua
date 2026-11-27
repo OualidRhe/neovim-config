@@ -45,7 +45,13 @@ vim.keymap.set("n", "<A-Up>", ":m .-2<CR>==", { noremap = true, silent = true, d
 vim.keymap.set("v", "<A-Down>", ":m '>+1<CR>gv=gv", { noremap = true, silent = true, desc = "Move selection down" })
 vim.keymap.set("v", "<A-Up>", ":m '<-2<CR>gv=gv", { noremap = true, silent = true, desc = "Move selection up" })
 
+-- Indent/unindent selection and keep it selected (Tab left alone in normal mode: it's <C-i> jump-forward)
+vim.keymap.set("v", "<Tab>", ">gv", { noremap = true, silent = true, desc = "Indent selection" })
+vim.keymap.set("v", "<S-Tab>", "<gv", { noremap = true, silent = true, desc = "Unindent selection" })
+vim.keymap.set("v", ">", ">gv", { noremap = true, silent = true, desc = "Indent selection" })
+vim.keymap.set("v", "<", "<gv", { noremap = true, silent = true, desc = "Unindent selection" })
+
 -- Diagnostic navigation (matching your vimrc)
-vim.keymap.set("n", "[d", function() vim.diagnostic.goto_prev({ float = false }) end, { desc = "Go to previous diagnostic" })
-vim.keymap.set("n", "]d", function() vim.diagnostic.goto_next({ float = false }) end, { desc = "Go to next diagnostic" })
+vim.keymap.set("n", "[d", function() vim.diagnostic.jump({ count = -1, float = false }) end, { desc = "Go to previous diagnostic" })
+vim.keymap.set("n", "]d", function() vim.diagnostic.jump({ count = 1, float = false }) end, { desc = "Go to next diagnostic" })
 vim.keymap.set("n", "<leader>e", vim.diagnostic.open_float, { desc = "Show diagnostic" })

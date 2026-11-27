@@ -13,14 +13,15 @@ return {
         dependencies = { "williamboman/mason.nvim" },
         config = function()
             require("mason-lspconfig").setup({
-                automatic_installation = true,
+                -- servers are enabled explicitly in lua/lsp.lua (jdtls via nvim-jdtls)
+                automatic_enable = false,
                 ensure_installed = {
                     "clangd",
                     "ts_ls",
                     "jdtls",
                     "lua_ls",
                     "bashls",
-                    "pyright",
+                    "basedpyright",
                     "prismals",
                 },
             })
@@ -37,6 +38,8 @@ return {
                     "java-test",
                     "prettierd",
                     "ruff",
+                    "debugpy",
+                    "tree-sitter-cli",
                     "sql-formatter",
                 },
             })
